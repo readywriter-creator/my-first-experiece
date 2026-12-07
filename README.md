@@ -75,6 +75,25 @@ Claude-video는 claude.ai 채팅창에서도 단독으로 사용할 수 있습�
 - 설치 중 권한 승인을 묻는 창이 뜨면 내용을 확인한 뒤 승인합니다.
 - 재정·성도 자료 등 민감한 자료가 있는 폴더에서는 외부 스킬을 실행하지 않는 것이 안전합니다. 프로젝트별 폴더를 분리해 사용합니다.
 
+## 총무 업무 안전장치·자동화 구성
+
+| 구분 | 위치 | 역할 |
+|---|---|---|
+| 규칙 요약 | `CLAUDE.md` | 역할, 금기, 완료 기준을 12줄로 고정 |
+| 권한 차단 | `.claude/settings.json` | `.env`·`data/private/` 읽기와 `rm -rf`, 강제 push, `reset --hard` 거부 |
+| 비밀 파일 제외 | `.gitignore` | `data/private/`, `.env` 등을 저장소에 올리지 않음 |
+| 집계 스크립트 | `scripts/ledger_summary.py` | 재정 장부 CSV 합계를 계산(검증 실패 시 결과를 내지 않음) |
+| 검증 | `tests/` | `python3 -m unittest discover -s tests` 통과가 완료 기준 |
+| 반복 지시 스킬 | `.claude/skills/ledger-summary/` | "월 재정 집계" 요청 시 스크립트 실행 절차를 자동 적용 |
+| 예시 데이터 | `samples/ledger_sample.csv` | 가상 데이터(실제 성도·재정 자료 아님) |
+
+**사용법**: 실제 장부는 `data/private/`에 두고 `python3 scripts/ledger_summary.py data/private/2026-01.csv --month 2026-01`로 집계합니다. CSV 헤더는 `날짜,구분,항목,금액`입니다.
+
+**한계(확인 필요)**
+- 권한 차단은 Claude Code의 파일 읽기 도구를 막는 장치입니다. 터미널(Bash)을 통한 접근까지 완전히 막는지는 확인되지 않았으므로, 실제 재정·성도 원본은 이 저장소 폴더 밖에 두는 것이 가장 안전합니다.
+- `Read(~/.config/watch/.env)` 규칙의 `~` 경로 표기는 공식 문서에서 직접 확인하지 못했습니다. 로컬 PC에서는 `chmod 600 ~/.config/watch/.env`를 직접 실행해 두십시오.
+- CSV 양식(`날짜,구분,항목,금액`)은 임의로 정한 예시입니다. 실제 장부 양식과 다르면 확인 후 조정이 필요합니다.
+
 ## 출처 및 근거
 
 | 항목 | 저장소/사이트 |
@@ -83,3 +102,6 @@ Claude-video는 claude.ai 채팅창에서도 단독으로 사용할 수 있습�
 | Claude-video | https://github.com/bradautomates/claude-video |
 | Taste | https://github.com/Leonxlnx/taste-skill |
 | Hyperframes | https://hyperframes.heygen.com |
+| Claude Code 권한 규칙 | https://code.claude.com/docs/en/permissions |
+| Claude Code 스킬 | https://code.claude.com/docs/en/skills |
+| Claude Code CLAUDE.md(메모리) | https://code.claude.com/docs/en/memory |

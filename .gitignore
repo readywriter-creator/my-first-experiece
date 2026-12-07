@@ -1,0 +1,12 @@
+# 재정·성도 원본 자료와 비밀 값은 저장소에 올리지 않는다
+data/private/
+.env
+.env.*
+
+# 개인용 Claude Code 설정
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Python 캐시
+__pycache__/
+*.pyc
